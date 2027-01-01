@@ -7,6 +7,9 @@ import dev.omatheusmesmo.katas.agiledt.authoring.domain.ChapterStatus;
 import dev.omatheusmesmo.katas.agiledt.authoring.domain.ChapterVersion;
 import dev.omatheusmesmo.katas.agiledt.authoring.domain.IllegalChapterTransitionException;
 import jakarta.inject.Inject;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -35,7 +38,7 @@ public class ChapterResource {
 
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response createDraft(@PathParam("bookId") UUID bookId, CreateChapterRequest request) {
+    public Response createDraft(@PathParam("bookId") UUID bookId, @Valid CreateChapterRequest request) {
         Chapter chapter = authoringService.createDraft(
                 bookId,
                 request.chapterNumber(),
@@ -101,7 +104,11 @@ public class ChapterResource {
                 .build();
     }
 
-    public record CreateChapterRequest(int chapterNumber, String title, String content) {
+    public record CreateChapterRequest(
+            @Min(1) int chapterNumber,
+            @NotBlank String title,
+            @NotBlank String content
+    ) {
     }
 
     public record ChapterSnapshotResponse(

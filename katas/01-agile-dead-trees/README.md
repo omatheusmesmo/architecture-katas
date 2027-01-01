@@ -47,18 +47,22 @@ Because the prompt is intentionally ambiguous, we assume the following for this 
 
 ## 6. Running Tests and Benchmarks
 
+Requires **Docker** (Quarkus Dev Services automatically provisions PostgreSQL and runs Flyway migrations during `%dev` and `%test`).
+
 ```bash
-# Run unit, REST (@QuarkusTest), and ArchUnit fitness function tests
+# Run unit, REST (@QuarkusTest), PostgreSQL integration, and ArchUnit fitness function tests
 mvn -f katas/01-agile-dead-trees/pom.xml test
 ```
 
 ### Module Layout (`dev.omatheusmesmo.katas.agiledt`)
 
-- `authoring` — chapter aggregate, lifecycle state machine (`Chapter`), immutable snapshots (`ChapterVersion`), application service, and REST API (`/api/books/{bookId}/chapters`).
+Acyclic dependency DAG: `legacy` → `catalog` → `beta` → `authoring`, and `review` → `authoring`.
+
+- `authoring` — chapter aggregate, lifecycle state machine (`Chapter`), immutable snapshots (`ChapterVersion`), `AuthoringService`, `ChapterPublishedNotifier` outbound port, PostgreSQL repository (`authoring` schema), and REST API (`/api/books/{bookId}/chapters`) with Hibernate Validator.
 - `review` — technical review and copy-editing proposals (`ReviewProposal`) depending one-way on `authoring.domain`.
-- `catalog` — domain ports (`PrintOrderPort`, `RoyaltyReportingPort`) and formats (`BookFormat`).
-- `beta` — outbox status and distribution port (`BetaDistributionPort`).
-- `legacy` — Anti-Corruption Layer (`legacy.internal.LegacyMainframePrintAdapter`).
+- `beta` — Transactional Outbox (`beta.outbox_events`), beta subscriber store (`beta.subscribers`), idempotent dispatcher (`beta.deliveries` with `ON CONFLICT DO NOTHING`), and `TransactionalOutboxBetaNotifier` implementing `authoring`'s outbound port in the same ACID transaction.
+- `catalog` — `Book`, `PurchaseOrder`, `CatalogService`, PostgreSQL repositories (`catalog` schema), domain ports (`PrintOrderPort`, `RoyaltyReportingPort`), and REST API (`/api/catalog/books`) with Hibernate Validator.
+- `legacy` — Anti-Corruption Layer (`legacy.internal.LegacyMainframePrintAdapter` and `legacy.internal.LegacyExcelRoyaltyAdapter`).
 
 ## 7. Retrospective
 

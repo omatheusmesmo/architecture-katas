@@ -23,7 +23,15 @@ class ModularArchitectureTest {
     static final ArchRule domainShouldNotDependOnFrameworks =
             noClasses().that().resideInAPackage("..domain..")
                     .should().dependOnClassesThat()
-                    .resideInAnyPackage("io.quarkus..", "jakarta.ws.rs..", "jakarta.enterprise..");
+                    .resideInAnyPackage(
+                            "io.quarkus..",
+                            "jakarta.ws.rs..",
+                            "jakarta.enterprise..",
+                            "jakarta.persistence..",
+                            "jakarta.transaction..",
+                            "org.hibernate..",
+                            "io.quarkus.hibernate.."
+                    );
 
     @ArchTest
     static final ArchRule authoringShouldNotDependOnOtherModules =
@@ -36,6 +44,18 @@ class ModularArchitectureTest {
             noClasses().that().resideInAPackage("..review..")
                     .should().dependOnClassesThat()
                     .resideInAnyPackage("..catalog..", "..beta..", "..legacy..");
+
+    @ArchTest
+    static final ArchRule betaShouldOnlyDependOnAuthoring =
+            noClasses().that().resideInAPackage("..beta..")
+                    .should().dependOnClassesThat()
+                    .resideInAnyPackage("..review..", "..catalog..", "..legacy..");
+
+    @ArchTest
+    static final ArchRule catalogShouldNotDependOnAuthoringReviewOrLegacy =
+            noClasses().that().resideInAPackage("..catalog..")
+                    .should().dependOnClassesThat()
+                    .resideInAnyPackage("..authoring..", "..review..", "..legacy..");
 
     @ArchTest
     static final ArchRule legacyInternalsMustBeIsolated =
