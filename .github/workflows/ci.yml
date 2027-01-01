@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  single-commit-pr:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Enforce one commit per pull request
+        run: |
+          COMMITS="${{ github.event.pull_request.commits }}"
+          if [ "$COMMITS" -ne 1 ]; then
+            echo "::error::Expected exactly 1 commit per PR, found ${COMMITS}. Please squash your commits and force-push."
+            exit 1
+          fi
+          echo "PR has exactly 1 commit."
+
+  kata-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.m2/repository
+          key: m2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            m2-${{ runner.os }}-${{ runner.arch }}-
+      - name: Run tests for all Maven katas
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          poms=(katas/*/pom.xml)
+          if [ ${#poms[@]} -eq 0 ]; then
+            echo "No Maven kata modules found yet; skipping."
+            exit 0
+          fi
+          for pom in "${poms[@]}"; do
+            echo "::group::Testing $pom"
+            mvn -B -f "$pom" test
+            echo "::endgroup::"
+          done
