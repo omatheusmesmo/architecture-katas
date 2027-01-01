@@ -45,6 +45,19 @@ class ChapterResourceTest {
     }
 
     @Test
+    void createDraftWithInvalidPayloadReturns400() {
+        String bookId = UUID.randomUUID().toString();
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(Map.of("chapterNumber", 0, "title", "   ", "content", ""))
+                .when()
+                .post("/api/books/{bookId}/chapters", bookId)
+                .then()
+                .statusCode(400);
+    }
+
+    @Test
     void getUnknownChapterReturns404() {
         given()
                 .when()

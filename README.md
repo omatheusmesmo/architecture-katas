@@ -27,7 +27,7 @@ architecture-katas/
 
 | # | Kata | Architectural Style | Stack | Key `-ilities` | Hyperfoil Benchmark | Status |
 |---|------|---------------------|-------|----------------|---------------------|--------|
-| 01 | [Agile Dead Trees](katas/01-agile-dead-trees/README.md) | Modular Monolith + Outbox + ACL | Java 25 / Quarkus | Modularity, Domain Agility, Elasticity, Legacy Isolation | Planned | PR 2: Quarkus + ArchUnit + Authoring/Review TDD |
+| 01 | [Agile Dead Trees](katas/01-agile-dead-trees/README.md) | Modular Monolith + Outbox + ACL | Java 25 / Quarkus | Modularity, Domain Agility, Elasticity, Legacy Isolation | Planned | PR 4: PostgreSQL + Flyway + Outbox + Legacy ACL |
 
 ## Adding a New Kata
 

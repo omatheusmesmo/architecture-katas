@@ -35,6 +35,28 @@ public final class Chapter {
         return new Chapter(UUID.randomUUID(), bookId, chapterNumber, title, content);
     }
 
+    public static Chapter reconstitute(
+            UUID id,
+            UUID bookId,
+            int chapterNumber,
+            String title,
+            String content,
+            ChapterStatus status,
+            int versionNumber,
+            List<ChapterVersion> snapshots
+    ) {
+        Chapter chapter = new Chapter(id, bookId, chapterNumber, title, content);
+        chapter.status = Objects.requireNonNull(status, "status must not be null");
+        if (versionNumber < 1) {
+            throw new IllegalArgumentException("versionNumber must be >= 1");
+        }
+        chapter.versionNumber = versionNumber;
+        if (snapshots != null) {
+            chapter.publishedSnapshots.addAll(snapshots);
+        }
+        return chapter;
+    }
+
     public void updateDraft(String newTitle, String newContent) {
         if (status != ChapterStatus.DRAFT) {
             throw new IllegalChapterTransitionException(status, "draft content can only be updated in DRAFT status");
