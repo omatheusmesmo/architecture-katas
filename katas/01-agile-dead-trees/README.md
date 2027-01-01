@@ -52,6 +52,9 @@ Requires **Docker** (Quarkus Dev Services automatically provisions PostgreSQL an
 ```bash
 # Run unit, REST (@QuarkusTest), PostgreSQL integration, and ArchUnit fitness function tests
 mvn -f katas/01-agile-dead-trees/pom.xml test
+
+# Run Hyperfoil open-model benchmarks (builds fast-jar, starts ephemeral PostgreSQL 18, seeds data, cleans up)
+./katas/01-agile-dead-trees/benchmarks/run-benchmarks.sh
 ```
 
 ### Module Layout (`dev.omatheusmesmo.katas.agiledt`)

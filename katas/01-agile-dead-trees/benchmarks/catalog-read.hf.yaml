@@ -1,0 +1,45 @@
+name: kata-01-catalog-read
+http:
+  host: http://localhost:${PORT:18080}
+  sharedConnections: 64
+phases:
+  - warmup:
+      constantRate:
+        usersPerSec: 150
+        duration: 5s
+        maxSessions: 300
+        isWarmup: true
+        scenario:
+          - browseCatalog:
+              - httpRequest:
+                  GET: /api/catalog/books
+                  metric: catalog-list
+                  handler:
+                    status:
+                      range: 200
+              - httpRequest:
+                  GET: /api/catalog/books/${BOOK_ID}
+                  metric: catalog-get-by-id
+                  handler:
+                    status:
+                      range: 200
+  - steadyRead:
+      constantRate:
+        startAfter: warmup
+        usersPerSec: 500
+        duration: 15s
+        maxSessions: 1000
+        scenario:
+          - browseCatalog:
+              - httpRequest:
+                  GET: /api/catalog/books
+                  metric: catalog-list
+                  handler:
+                    status:
+                      range: 200
+              - httpRequest:
+                  GET: /api/catalog/books/${BOOK_ID}
+                  metric: catalog-get-by-id
+                  handler:
+                    status:
+                      range: 200
