@@ -1,0 +1,89 @@
+name: kata-01-beta-publish-outbox
+http:
+  host: http://localhost:${PORT:18080}
+  sharedConnections: 64
+phases:
+  - warmup:
+      constantRate:
+        usersPerSec: 25
+        duration: 5s
+        maxSessions: 100
+        isWarmup: true
+        scenario:
+          - publishWorkflow:
+              - httpRequest:
+                  POST: /api/books/${BOOK_ID}/chapters
+                  metric: chapter-create
+                  headers:
+                    content-type: application/json
+                  body: '{"chapterNumber":1,"title":"Benchmark Chapter","content":"Hyperfoil load test"}'
+                  handler:
+                    status:
+                      range: 201
+                    body:
+                      json:
+                        query: .id
+                        toVar: chapterId
+              - httpRequest:
+                  POST:
+                    pattern: /api/books/${BOOK_ID}/chapters/${chapterId}/submit-tech-review
+                  metric: chapter-submit-review
+                  handler:
+                    status:
+                      range: 200
+              - httpRequest:
+                  POST:
+                    pattern: /api/books/${BOOK_ID}/chapters/${chapterId}/approve-tech-review
+                  metric: chapter-approve-review
+                  handler:
+                    status:
+                      range: 200
+              - httpRequest:
+                  POST:
+                    pattern: /api/books/${BOOK_ID}/chapters/${chapterId}/publish-beta
+                  metric: chapter-publish-beta-outbox
+                  handler:
+                    status:
+                      range: 200
+  - steadyPublish:
+      constantRate:
+        startAfter: warmup
+        usersPerSec: 80
+        duration: 15s
+        maxSessions: 400
+        scenario:
+          - publishWorkflow:
+              - httpRequest:
+                  POST: /api/books/${BOOK_ID}/chapters
+                  metric: chapter-create
+                  headers:
+                    content-type: application/json
+                  body: '{"chapterNumber":1,"title":"Benchmark Chapter","content":"Hyperfoil load test"}'
+                  handler:
+                    status:
+                      range: 201
+                    body:
+                      json:
+                        query: .id
+                        toVar: chapterId
+              - httpRequest:
+                  POST:
+                    pattern: /api/books/${BOOK_ID}/chapters/${chapterId}/submit-tech-review
+                  metric: chapter-submit-review
+                  handler:
+                    status:
+                      range: 200
+              - httpRequest:
+                  POST:
+                    pattern: /api/books/${BOOK_ID}/chapters/${chapterId}/approve-tech-review
+                  metric: chapter-approve-review
+                  handler:
+                    status:
+                      range: 200
+              - httpRequest:
+                  POST:
+                    pattern: /api/books/${BOOK_ID}/chapters/${chapterId}/publish-beta
+                  metric: chapter-publish-beta-outbox
+                  handler:
+                    status:
+                      range: 200
