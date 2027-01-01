@@ -47,7 +47,18 @@ Because the prompt is intentionally ambiguous, we assume the following for this 
 
 ## 6. Running Tests and Benchmarks
 
-To be added in the spike implementation PR.
+```bash
+# Run unit, REST (@QuarkusTest), and ArchUnit fitness function tests
+mvn -f katas/01-agile-dead-trees/pom.xml test
+```
+
+### Module Layout (`dev.omatheusmesmo.katas.agiledt`)
+
+- `authoring` — chapter aggregate, lifecycle state machine (`Chapter`), immutable snapshots (`ChapterVersion`), application service, and REST API (`/api/books/{bookId}/chapters`).
+- `review` — technical review and copy-editing proposals (`ReviewProposal`) depending one-way on `authoring.domain`.
+- `catalog` — domain ports (`PrintOrderPort`, `RoyaltyReportingPort`) and formats (`BookFormat`).
+- `beta` — outbox status and distribution port (`BetaDistributionPort`).
+- `legacy` — Anti-Corruption Layer (`legacy.internal.LegacyMainframePrintAdapter`).
 
 ## 7. Retrospective
 
